@@ -4,7 +4,6 @@ const {
 } = require('../lib/blog');
 
 module.exports = async (req, res) => {
-  const isPreviewHost = /vercel\.app$/i.test(req.headers.host || '');
   let slug = (req.query && req.query.slug) || '';
   if (!slug) {
     const path = (req.url || '').split('?')[0];
@@ -108,7 +107,7 @@ module.exports = async (req, res) => {
     res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=86400');
     res.end(renderPage({
       title, description, canonicalPath, ogType: 'article', ogImage: cover, jsonLd: schemas, body,
-      indexable: !isPreviewHost,
+      indexable: true,
     }));
   } catch (e) {
     res.statusCode = 500;

@@ -4,7 +4,6 @@ const {
 } = require('../lib/blog');
 
 module.exports = async (req, res) => {
-  const isPreviewHost = /vercel\.app$/i.test(req.headers.host || '');
   try {
     const posts = await fetchPublishedPosts();
 
@@ -55,7 +54,7 @@ module.exports = async (req, res) => {
       ogType: 'website',
       jsonLd,
       body,
-      indexable: !isPreviewHost,
+      indexable: true,
     }));
   } catch (e) {
     res.statusCode = 500;
