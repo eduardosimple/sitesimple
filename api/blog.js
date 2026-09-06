@@ -1,11 +1,12 @@
 // Server-render da listagem do blog, com links <a href> rastreáveis para cada post.
 const {
-  SITE, BRAND, fetchPublishedPosts, esc, fmtDate, readTime, renderPage,
+  SITE, BRAND, fetchPublishedPosts, esc, fmtDate, readTime, renderPage, isCanibalizado,
 } = require('../lib/blog');
 
 module.exports = async (req, res) => {
   try {
-    const posts = await fetchPublishedPosts();
+    // A listagem mostra só a versão que ficou de cada tema repetido.
+    const posts = (await fetchPublishedPosts()).filter((p) => !isCanibalizado(p.slug));
 
     const cards = posts.length
       ? posts.map((p) => `

@@ -1,9 +1,10 @@
 // Sitemap dinâmico do blog: lista todos os posts publicados com lastmod.
-const { SITE, fetchPublishedPosts } = require('../lib/blog');
+const { SITE, fetchPublishedPosts, isCanibalizado } = require('../lib/blog');
 
 module.exports = async (req, res) => {
   try {
-    const posts = await fetchPublishedPosts();
+    // Fora do sitemap: quem tem canonical apontando para outro artigo.
+    const posts = (await fetchPublishedPosts()).filter((p) => !isCanibalizado(p.slug));
     const urls = [
       `  <url><loc>${SITE}/blog</loc><changefreq>daily</changefreq><priority>0.8</priority></url>`,
       ...posts.map((p) => {

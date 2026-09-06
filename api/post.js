@@ -1,6 +1,7 @@
 // Server-render de um artigo do blog: HTML completo com title/H1/conteúdo/meta/canonical/JSON-LD.
 const {
   SITE, BRAND, marked, fetchPostBySlug, esc, fmtDate, readTime, firstImage, extractFaq, renderPage,
+  canonicalSlug,
 } = require('../lib/blog');
 
 module.exports = async (req, res) => {
@@ -28,7 +29,9 @@ module.exports = async (req, res) => {
 
     const title = `${post.seo_title || post.title} — ${BRAND}`;
     const description = post.seo_description || post.excerpt || '';
-    const canonicalPath = `/blog/${post.slug}`;
+    // Em artigo canibalizado o canonical aponta para a versão que ficou, para
+    // os dois não disputarem a mesma busca.
+    const canonicalPath = `/blog/${canonicalSlug(post.slug)}`;
     const cover = post.cover_image || firstImage(post.content);
     const contentHtml = marked.parse(post.content || '');
 
