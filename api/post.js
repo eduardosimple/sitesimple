@@ -1,7 +1,7 @@
 // Server-render de um artigo do blog: HTML completo com title/H1/conteúdo/meta/canonical/JSON-LD.
 const {
   SITE, BRAND, marked, fetchPostBySlug, esc, fmtDate, readTime, firstImage, extractFaq, renderPage,
-  canonicalSlug,
+  canonicalSlug, fetchPostIndex, relatedPosts, pageTitle,
 } = require('../lib/blog');
 
 module.exports = async (req, res) => {
@@ -27,7 +27,12 @@ module.exports = async (req, res) => {
       return;
     }
 
-    const title = `${post.seo_title || post.title} — ${BRAND}`;
+    const title = pageTitle(post.seo_title || post.title);
+    // Se a lista falhar, o artigo sai sem o bloco em vez de dar erro.
+    const related = relatedPosts(post.slug, await fetchPostIndex().catch((e) => {
+      console.error(JSON.stringify({ evento: 'leia_tambem_falhou', slug: post.slug, erro: e.message }));
+      return [];
+    }));
     const description = post.seo_description || post.excerpt || '';
     // Em artigo canibalizado o canonical aponta para a versão que ficou, para
     // os dois não disputarem a mesma busca.
@@ -96,6 +101,8 @@ module.exports = async (req, res) => {
         <p>Agência de tráfego pago e marketing digital em Chapecó (SC). Ajudamos pequenas e médias empresas da região a transformar investimento em anúncios em clientes reais, com estratégia de performance e dados. <a href="/#contato">Fale com a Simple</a>.</p>
       </div>
     </div>
+    ${related.length ? `<section class="related" aria-label="Leia também"><h2>Leia também</h2><ul>${related.map((p) =>
+      `<li><a href="/blog/${esc(p.slug)}">${esc(p.title)}</a></li>`).join('')}</ul></section>` : ''}
     <div class="cta-box">
       <h3>Quer crescer com performance digital em Chapecó?</h3>
       <p>Agende uma análise estratégica gratuita e descubra o potencial do seu negócio.</p>
