@@ -38,7 +38,8 @@ module.exports = async (req, res) => {
     // os dois não disputarem a mesma busca.
     const canonicalPath = `/blog/${canonicalSlug(post.slug)}`;
     const cover = post.cover_image || firstImage(post.content);
-    const contentHtml = marked.parse(post.content || '');
+    // O título da página já é o H1: "# título" dentro do texto desce para H2, para não ficar com dois.
+    const contentHtml = marked.parse(post.content || '').replace(/<(\/?)h1\b/g, '<$1h2');
 
     const jsonLd = {
       '@context': 'https://schema.org',
