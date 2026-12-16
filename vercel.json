@@ -3,6 +3,7 @@
     { "source": "/blog", "destination": "/api/blog" },
     { "source": "/blog/", "destination": "/api/blog" },
     { "source": "/blog/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/blog/llms-full.txt", "destination": "/api/llms-full" },
     { "source": "/blog/:slug", "destination": "/api/post?slug=:slug" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
