@@ -2,6 +2,7 @@
 // Sai do banco na hora, então artigo novo entra sozinho. O domínio serve em /llms-full.txt.
 const { SITE, fetchPublishedPosts, isCanibalizado } = require('../lib/blog');
 const { resolverMarcadores } = require('../lib/marcadores');
+const { linksDeServico } = require('../lib/links-servicos');
 
 module.exports = async (req, res) => {
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
@@ -20,7 +21,7 @@ module.exports = async (req, res) => {
         `# ${p.title}`,
         `Endereço: ${SITE}/blog/${p.slug}`,
         p.published_at ? `Publicado em: ${p.published_at.slice(0, 10)}` : '',
-        resolverMarcadores(p.content || '', titulos, p.slug, SITE).replace(/<[^>]+>/g, ' ').trim(),
+        linksDeServico(resolverMarcadores(p.content || '', titulos, p.slug, SITE), SITE).replace(/<[^>]+>/g, ' ').trim(),
       ].filter(Boolean).join('\n\n'));
     res.statusCode = 200;
     res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=86400');
