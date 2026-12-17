@@ -4,6 +4,7 @@ const {
   canonicalSlug, fetchPostIndex, relatedPosts, pageTitle,
 } = require('../lib/blog');
 const { resolverMarcadores } = require('../lib/marcadores');
+const { linksDeServico } = require('../lib/links-servicos');
 
 module.exports = async (req, res) => {
   let slug = (req.query && req.query.slug) || '';
@@ -35,8 +36,8 @@ module.exports = async (req, res) => {
       return [];
     });
     const related = relatedPosts(post.slug, indice);
-    post.content = resolverMarcadores(post.content || '',
-      Object.fromEntries(indice.map((p) => [p.slug, p.title])), canonicalSlug(post.slug));
+    post.content = linksDeServico(resolverMarcadores(post.content || '',
+      Object.fromEntries(indice.map((p) => [p.slug, p.title])), canonicalSlug(post.slug)));
     const description = post.seo_description || post.excerpt || '';
     // Em artigo canibalizado o canonical aponta para a versão que ficou, para
     // os dois não disputarem a mesma busca.
