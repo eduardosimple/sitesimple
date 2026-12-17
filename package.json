@@ -3,5 +3,8 @@
   "private": true,
   "dependencies": {
     "marked": "^4.3.0"
+  },
+  "scripts": {
+    "test": "node --test"
   }
 }

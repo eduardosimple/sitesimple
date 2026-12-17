@@ -3,6 +3,7 @@ const {
   SITE, BRAND, marked, fetchPostBySlug, esc, fmtDate, readTime, firstImage, extractFaq, renderPage,
   canonicalSlug, fetchPostIndex, relatedPosts, pageTitle,
 } = require('../lib/blog');
+const { resolverMarcadores } = require('../lib/marcadores');
 
 module.exports = async (req, res) => {
   let slug = (req.query && req.query.slug) || '';
@@ -29,10 +30,13 @@ module.exports = async (req, res) => {
 
     const title = pageTitle(post.seo_title || post.title);
     // Se a lista falhar, o artigo sai sem o bloco em vez de dar erro.
-    const related = relatedPosts(post.slug, await fetchPostIndex().catch((e) => {
+    const indice = await fetchPostIndex().catch((e) => {
       console.error(JSON.stringify({ evento: 'leia_tambem_falhou', slug: post.slug, erro: e.message }));
       return [];
-    }));
+    });
+    const related = relatedPosts(post.slug, indice);
+    post.content = resolverMarcadores(post.content || '',
+      Object.fromEntries(indice.map((p) => [p.slug, p.title])), canonicalSlug(post.slug));
     const description = post.seo_description || post.excerpt || '';
     // Em artigo canibalizado o canonical aponta para a versão que ficou, para
     // os dois não disputarem a mesma busca.
@@ -99,7 +103,7 @@ module.exports = async (req, res) => {
       <div class="avatar">S</div>
       <div class="who">
         <strong>${esc(post.author || BRAND)}</strong>
-        <p>Agência de tráfego pago e marketing digital em Chapecó (SC). Ajudamos pequenas e médias empresas da região a transformar investimento em anúncios em clientes reais, com estratégia de performance e dados. <a href="/#contato">Fale com a Simple</a>.</p>
+        <p>Agência de tráfego pago e marketing digital em Chapecó (SC). Ajudamos pequenas e médias empresas da região a transformar investimento em anúncios em clientes reais, com estratégia de performance e dados. <a href="/formulario">Fale com a Simple</a>.</p>
       </div>
     </div>
     ${related.length ? `<section class="related" aria-label="Leia também"><h2>Leia também</h2><ul>${related.map((p) =>
@@ -107,7 +111,7 @@ module.exports = async (req, res) => {
     <div class="cta-box">
       <h3>Quer crescer com performance digital em Chapecó?</h3>
       <p>Agende uma análise estratégica gratuita e descubra o potencial do seu negócio.</p>
-      <a href="/#contato" class="cta-btn">Quero uma análise gratuita →</a>
+      <a href="/formulario" class="cta-btn">Quero uma análise gratuita →</a>
     </div>
   </article>
 </main>`;

@@ -1,6 +1,7 @@
 // llms-full.txt do site: o resumo do llms.txt mais o texto de todos os artigos publicados.
 // Sai do banco na hora, então artigo novo entra sozinho. O domínio serve em /llms-full.txt.
 const { SITE, fetchPublishedPosts, isCanibalizado } = require('../lib/blog');
+const { resolverMarcadores } = require('../lib/marcadores');
 
 module.exports = async (req, res) => {
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
@@ -12,13 +13,14 @@ module.exports = async (req, res) => {
       }),
       fetchPublishedPosts(),
     ]);
+    const titulos = Object.fromEntries(posts.filter((p) => !isCanibalizado(p.slug)).map((p) => [p.slug, p.title]));
     const artigos = posts
       .filter((p) => !isCanibalizado(p.slug))
       .map((p) => [
         `# ${p.title}`,
         `Endereço: ${SITE}/blog/${p.slug}`,
         p.published_at ? `Publicado em: ${p.published_at.slice(0, 10)}` : '',
-        (p.content || '').replace(/<[^>]+>/g, ' ').trim(),
+        resolverMarcadores(p.content || '', titulos, p.slug, SITE).replace(/<[^>]+>/g, ' ').trim(),
       ].filter(Boolean).join('\n\n'));
     res.statusCode = 200;
     res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=86400');
